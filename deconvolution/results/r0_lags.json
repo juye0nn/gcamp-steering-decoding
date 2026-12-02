@@ -1,0 +1,30 @@
+[
+ {
+  "features": "dff",
+  "rate_hz": 10,
+  "lags": 2,
+  "descending": {
+   "r2": 0.9119,
+   "lambda": 100.0
+  },
+  "wing_motor": {
+   "r2": 0.6703,
+   "lambda": 10.0
+  },
+  "samples": 6595
+ },
+ {
+  "features": "dff",
+  "rate_hz": 30,
+  "lags": 4,
+  "descending": {
+   "r2": 0.9044,
+   "lambda": 1000.0
+  },
+  "wing_motor": {
+   "r2": 0.6198,
+   "lambda": 100.0
+  },
+  "samples": 19785
+ }
+]

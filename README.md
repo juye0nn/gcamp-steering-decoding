@@ -23,6 +23,34 @@ Frames were the mean dF/F over each frame period at 30 Hz (33.3 ms) or 10 Hz (10
 
 **Caveat.** Culture kinetics at room temperature stand in for fly neurons in vivo, so these numbers describe what this indicator model does to the simulator's spikes, not what a fly imaging experiment would record.
 
+## Follow-up: can deconvolution recover the lost signal?
+
+![Roll-rate R² after spike recovery from dF/F, R0 and along the wiring ladder](figures/deconv_r2_ladder.png)
+
+**Finding: calcium mostly delays the steering signal rather than destroying it.** The dF/F decoder above uses only the current frame, while the indicator's response peaks a frame or more after the spikes. Recovering spike estimates from dF/F, then running the same ridge decoder, brings R² back to the level of true spikes on the real and lightly perturbed brains:
+
+| Real wiring (R0), 30 Hz | Spikes | Raw dF/F | dF/F + next 3 frames (linear) | Classical deconvolution | 1D CNN |
+|---|---:|---:|---:|---:|---:|
+| Descending neurons (1,314) | 0.91 | 0.55 | 0.90 | 0.92 | 0.94 |
+| Wing-motor neurons (67) | 0.69 | 0.22 | 0.62 | 0.60 | 0.70 |
+
+At 10 Hz the CNN reaches 0.96 (descending) and 0.80 (wing motor), against 0.97 and 0.83 from spikes. R1 to R3 show the same pattern. On the most scrambled brains (R3.5 to R5), raw dF/F is already close to spikes, and every calcium readout matches or beats zero-lag spikes, which suggests slower dynamics that a slow indicator integrates.
+
+- **Classical:** nonnegative deconvolution with the known frame-averaged jGCaMP8m kernel and the same Hill saturation used to make the movies. It optimizes the OASIS/FOOPSI objective with an L1 penalty, solved by projected Adam in PyTorch.
+- **Learned:** a ~26k-parameter dilated, non-causal 1D CNN trained with a Poisson loss on (dF/F, spike count) pairs from six brains (R1 to R3, draws 4 and 5). Every brain in the figure is held out from training.
+
+**Caveat: lookahead.** A plain linear decoder that is also given the next three dF/F frames already recovers most of the R² (R0 descending: 0.90). Deconvolution adds only a little on top, mainly at the wing-motor site. All three methods use frames after the target frame, so these numbers describe offline analysis, not a causal real-time readout.
+
+The full methods are in [`deconvolution/METHODS.md`](deconvolution/METHODS.md). Running the code needs a [fly-brain](https://github.com/victory-c/fly-brain) checkout. The roll-rate traces are not in that repository, so `replay_all.sh` re-runs each brain's replay on CPU (about 25 minutes per brain on 4 cores). The regenerated spike counts matched the committed ones exactly for all seven brains.
+
+```bash
+export FLY_BRAIN=~/fly-brain DECONV_WORK=~/deconv-work   # fly-brain checkout with the prebuilt brain; scratch folder
+bash deconvolution/code/replay_all.sh r0                 # roll-rate trace for one brain
+python deconvolution/code/recover.py r0 nnd cnn          # recovered spikes (uses the weights in deconvolution/weights/)
+python deconvolution/code/evaluate.py r0 --no-lags && python deconvolution/code/lagctl.py r0
+python deconvolution/code/plot_deconv.py deconvolution/results figures/deconv_r2_ladder   # redraws from the committed results
+```
+
 ## Reproduce the figure
 
 ```bash
@@ -40,9 +68,14 @@ The JSON lists every plotted value. `web/index.html` is a standalone interactive
 | `figures/` | The figure (PNG, SVG) and its plotted values (JSON) |
 | `web/index.html` | Interactive web version |
 | `data/track_c_confirmatory/` | Per-brain calcium decoding results from fly-brain (13 brains, R0 to R5) |
+| `deconvolution/code/` | Spike recovery (classical and CNN), decoding, lagged-dF/F control, CNN training and plotting |
+| `deconvolution/weights/` | Trained CNN weights for 30 Hz and 10 Hz |
+| `deconvolution/results/` | Per-brain decoding results for the seven ladder brains |
+| `deconvolution/METHODS.md` | Methods for the deconvolution follow-up |
+| `figures/deconv_r2_ladder.*` | Deconvolution figure and its plotted values |
 
 ## Credits
 
-The brain model, bike simulation, calcium pipeline (`tools/track_c_calcium.py`) and the decoding results in `data/` come from [fly-brain](https://github.com/victory-c/fly-brain) by Victor Chun (MIT License, copy in `data/track_c_confirmatory/LICENSE-fly-brain`); see that repository's `CITATION.cff` for the connectome and model it builds on. This repository adds the figure, its plotting code, the web version, and the methods write-up, by Juyeon ([@juye0nn](https://github.com/juye0nn)).
+The brain model, bike simulation, calcium pipeline (`tools/track_c_calcium.py`) and the decoding results in `data/` come from [fly-brain](https://github.com/victory-c/fly-brain) by Victor Chun (MIT License, copy in `data/track_c_confirmatory/LICENSE-fly-brain`); see that repository's `CITATION.cff` for the connectome and model it builds on. The deconvolution code imports the movie and decoder functions from `tools/track_c_calcium.py` and `tools/track_c.py` unchanged and replays Victor's trained decoders. This repository adds the figures, their plotting code, the web version, the spike-recovery follow-up, and the methods write-ups, by Juyeon ([@juye0nn](https://github.com/juye0nn)).
 
 Indicator parameters: Zhang, Y. et al. Fast and sensitive GCaMP calcium indicators for imaging neural populations. *Nature* 615, 884–891 (2023).

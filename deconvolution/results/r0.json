@@ -1,0 +1,225 @@
+{
+ "run": "r0",
+ "rows": [
+  {
+   "features": "spikes",
+   "rate_hz": 30,
+   "lags": 1,
+   "descending": {
+    "r2": 0.912,
+    "lambda": 1000.0
+   },
+   "wing_motor": {
+    "r2": 0.6866,
+    "lambda": 1000.0
+   },
+   "samples": 19929
+  },
+  {
+   "features": "dff",
+   "rate_hz": 30,
+   "lags": 1,
+   "descending": {
+    "r2": 0.5506,
+    "lambda": 1000.0
+   },
+   "wing_motor": {
+    "r2": 0.2153,
+    "lambda": 100.0
+   },
+   "samples": 19929,
+   "recovery_r": {
+    "descending": {
+     "median": 0.3138,
+     "q25_q75": [
+      0.1814,
+      0.6073
+     ],
+     "traces": 15432
+    },
+    "wing_motor": {
+     "median": 0.2816,
+     "q25_q75": [
+      0.1887,
+      0.4169
+     ],
+     "traces": 1449
+    }
+   }
+  },
+  {
+   "features": "nnd",
+   "rate_hz": 30,
+   "lags": 1,
+   "descending": {
+    "r2": 0.9181,
+    "lambda": 1000.0
+   },
+   "wing_motor": {
+    "r2": 0.6048,
+    "lambda": 1000.0
+   },
+   "samples": 19929,
+   "recovery_r": {
+    "descending": {
+     "median": 0.7658,
+     "q25_q75": [
+      0.6257,
+      0.8412
+     ],
+     "traces": 15432
+    },
+    "wing_motor": {
+     "median": 0.7049,
+     "q25_q75": [
+      0.5622,
+      0.7777
+     ],
+     "traces": 1449
+    }
+   }
+  },
+  {
+   "features": "cnn",
+   "rate_hz": 30,
+   "lags": 1,
+   "descending": {
+    "r2": 0.9402,
+    "lambda": 1000.0
+   },
+   "wing_motor": {
+    "r2": 0.6956,
+    "lambda": 1000.0
+   },
+   "samples": 19929,
+   "recovery_r": {
+    "descending": {
+     "median": 0.8418,
+     "q25_q75": [
+      0.7423,
+      0.9039
+     ],
+     "traces": 15432
+    },
+    "wing_motor": {
+     "median": 0.7765,
+     "q25_q75": [
+      0.6624,
+      0.8583
+     ],
+     "traces": 1449
+    }
+   }
+  },
+  {
+   "features": "spikes",
+   "rate_hz": 10,
+   "lags": 1,
+   "descending": {
+    "r2": 0.9736,
+    "lambda": 100.0
+   },
+   "wing_motor": {
+    "r2": 0.8285,
+    "lambda": 100.0
+   },
+   "samples": 6643
+  },
+  {
+   "features": "dff",
+   "rate_hz": 10,
+   "lags": 1,
+   "descending": {
+    "r2": 0.5019,
+    "lambda": 1000.0
+   },
+   "wing_motor": {
+    "r2": 0.2388,
+    "lambda": 100.0
+   },
+   "samples": 6643,
+   "recovery_r": {
+    "descending": {
+     "median": 0.5208,
+     "q25_q75": [
+      0.3922,
+      0.7261
+     ],
+     "traces": 15432
+    },
+    "wing_motor": {
+     "median": 0.4791,
+     "q25_q75": [
+      0.3813,
+      0.5789
+     ],
+     "traces": 1449
+    }
+   }
+  },
+  {
+   "features": "nnd",
+   "rate_hz": 10,
+   "lags": 1,
+   "descending": {
+    "r2": 0.9391,
+    "lambda": 1000.0
+   },
+   "wing_motor": {
+    "r2": 0.6908,
+    "lambda": 100.0
+   },
+   "samples": 6643,
+   "recovery_r": {
+    "descending": {
+     "median": 0.8674,
+     "q25_q75": [
+      0.7713,
+      0.9215
+     ],
+     "traces": 15432
+    },
+    "wing_motor": {
+     "median": 0.7952,
+     "q25_q75": [
+      0.6495,
+      0.8687
+     ],
+     "traces": 1449
+    }
+   }
+  },
+  {
+   "features": "cnn",
+   "rate_hz": 10,
+   "lags": 1,
+   "descending": {
+    "r2": 0.9602,
+    "lambda": 100.0
+   },
+   "wing_motor": {
+    "r2": 0.8044,
+    "lambda": 100.0
+   },
+   "samples": 6643,
+   "recovery_r": {
+    "descending": {
+     "median": 0.9269,
+     "q25_q75": [
+      0.8561,
+      0.9639
+     ],
+     "traces": 15432
+    },
+    "wing_motor": {
+     "median": 0.8719,
+     "q25_q75": [
+      0.7932,
+      0.9213
+     ],
+     "traces": 1449
+    }
+   }
+  }
+ ]
+}
