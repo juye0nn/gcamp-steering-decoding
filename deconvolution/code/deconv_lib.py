@@ -103,20 +103,35 @@ def nnd(F, frame_ms, lam, iters=300, lr=0.05, batch=8192, device="cpu"):
 
 # ---------------------------------------------------------------- learned: small non-causal 1D CNN
 
+class _ChanNorm(nn.Module):
+    """LayerNorm over channels at each time step of a (B, C, T) tensor."""
+
+    def __init__(self, ch):
+        super().__init__()
+        self.ln = nn.LayerNorm(ch)
+
+    def forward(self, x):
+        return self.ln(x.transpose(1, 2)).transpose(1, 2)
+
+
 class Deconv1D(nn.Module):
     """dF/F trace -> spike count per frame. Dilated residual stack, non-causal, Poisson rate output."""
 
-    def __init__(self, ch=32, dilations=(1, 2, 4, 8, 16), k=5):
+    def __init__(self, ch=32, dilations=(1, 2, 4, 8, 16), k=5, causal=False):
         super().__init__()
-        self.inp = nn.Conv1d(1, ch, k, padding=k // 2)
-        self.blocks = nn.ModuleList([nn.Conv1d(ch, ch, k, padding=d * (k // 2), dilation=d) for d in dilations])
-        self.norms = nn.ModuleList([nn.GroupNorm(1, ch) for _ in dilations])
+        self.causal, self.k, self.dil = causal, k, dilations
+        pad = (lambda d: 0) if causal else (lambda d: d * (k // 2))  # causal: left-pad in forward instead
+        self.inp = nn.Conv1d(1, ch, k, padding=pad(1))
+        self.blocks = nn.ModuleList([nn.Conv1d(ch, ch, k, padding=pad(d), dilation=d) for d in dilations])
+        # GroupNorm pools over time, which would leak the future; the causal model normalises each time step on its own
+        self.norms = nn.ModuleList([_ChanNorm(ch) if causal else nn.GroupNorm(1, ch) for _ in dilations])
         self.out = nn.Conv1d(ch, 1, 1)
 
     def forward(self, x):  # (B, 1, T)
-        h = Fn.gelu(self.inp(x))
-        for conv, nm in zip(self.blocks, self.norms):
-            h = h + Fn.gelu(nm(conv(h)))
+        h = Fn.gelu(self.inp(Fn.pad(x, ((self.k - 1), 0)) if self.causal else x))
+        for conv, nm, d in zip(self.blocks, self.norms, self.dil):
+            z = Fn.pad(h, (d * (self.k - 1), 0)) if self.causal else h  # output at t sees inputs <= t only
+            h = h + Fn.gelu(nm(conv(z)))
         return Fn.softplus(self.out(h))  # expected spikes per frame
 
     def receptive_field(self):
@@ -134,7 +149,7 @@ def predict(model, F, batch=4096):
     return out
 
 
-def train_cnn(train_runs, hz, steps=3000, batch=256, crop=128, seed=0, log=print):
+def train_cnn(train_runs, hz, steps=3000, batch=256, crop=128, seed=0, log=print, causal=False):
     """Train on (noisy dF/F, true frame counts) pairs from the given brains, all riders, both sites.
 
     Crops are drawn from neuron-rider traces; half the batch from traces with >= 1 spike, half from any trace."""
@@ -147,7 +162,7 @@ def train_cnn(train_runs, hz, steps=3000, batch=256, crop=128, seed=0, log=print
         f, r, n = F.shape
         Fs.append(F.reshape(f, r * n)); Ss.append(S.reshape(f, r * n))
         act.append(S.reshape(f, r * n).sum(0) > 0)
-    model = Deconv1D()
+    model = Deconv1D(causal=causal)
     opt = torch.optim.AdamW(model.parameters(), lr=2e-3, weight_decay=1e-4)
     sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=3e-3, total_steps=steps)
     for step in range(steps):

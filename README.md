@@ -51,6 +51,30 @@ python deconvolution/code/evaluate.py r0 --no-lags && python deconvolution/code/
 python deconvolution/code/plot_deconv.py deconvolution/results figures/deconv_r2_ladder   # redraws from the committed results
 ```
 
+## Follow-up 2: decoding in real time
+
+![Causal decoders vs spikes and the offline CNN, latency cost, and the wiring ladder](figures/causal_decoding.png)
+
+**Finding: a live calcium readout keeps most of the steering signal if it has a memory.** All of the decoders above use frames recorded after the one being decoded. A decoder steering the bike live can only use the current and earlier frames. On the real and lightly perturbed brains (R0 to R3, 30 Hz), a small GRU that sees only past dF/F frames reaches R² 0.82–0.91 at the descending site and 0.83–0.90 at the wing-motor site. The same GRU run on true spike counts reaches 0.94–0.97, so calcium costs a live decoder 0.06–0.12.
+
+| R0, 30 Hz, causal unless marked | Descending | Wing motor |
+|---|---:|---:|
+| Spikes, GRU (causal ceiling) | 0.97 | 0.97 |
+| dF/F, current frame (ridge) | 0.55 | 0.22 |
+| dF/F, past 133 ms (ridge) | 0.88 | 0.58 |
+| dF/F, Kalman filter | 0.83 | 0.55 |
+| dF/F, causal CNN deconvolution | 0.87 | 0.48 |
+| dF/F, GRU | 0.91 | 0.90 |
+| dF/F, offline CNN (not causal) | 0.94 | 0.70 |
+
+Waiting for later frames buys little. Letting the windowed ridge see 100 ms past the target frame adds only 0.02–0.07 R² at the descending site on R0 to R3. The large gain comes from memory, not lookahead: the GRU beats every short-window decoder, and at the wing-motor site it beats even the offline CNN. Part of that advantage is the bike's own dynamics, since remembering recent roll rate helps predict the current one. That is why the spike GRU, not current-frame spikes, is the reference. The methods, all numbers and caveats are in [`deconvolution/CAUSAL.md`](deconvolution/CAUSAL.md).
+
+```bash
+python deconvolution/code/train.py 30 4000 2 causal      # causal CNN (weights in deconvolution/weights/cnn_causal_*.pt)
+python deconvolution/code/causal.py r0                   # every causal row for one brain (needs the replay and recovered spikes)
+python deconvolution/code/plot_causal.py deconvolution/results figures/causal_decoding
+```
+
 ## Reproduce the figure
 
 ```bash
@@ -68,10 +92,12 @@ The JSON lists every plotted value. `web/index.html` is a standalone interactive
 | `figures/` | The figure (PNG, SVG) and its plotted values (JSON) |
 | `web/index.html` | Interactive web version |
 | `data/track_c_confirmatory/` | Per-brain calcium decoding results from fly-brain (13 brains, R0 to R5) |
-| `deconvolution/code/` | Spike recovery (classical and CNN), decoding, lagged-dF/F control, CNN training and plotting |
-| `deconvolution/weights/` | Trained CNN weights for 30 Hz and 10 Hz |
+| `deconvolution/code/` | Spike recovery (classical and CNN), decoding, lagged-dF/F control, causal decoders (ridge, Kalman, GRU, causal CNN), CNN training and plotting |
+| `deconvolution/weights/` | Trained CNN weights (offline and causal) for 30 Hz and 10 Hz |
 | `deconvolution/results/` | Per-brain decoding results for the seven ladder brains |
 | `deconvolution/METHODS.md` | Methods for the deconvolution follow-up |
+| `deconvolution/CAUSAL.md` | Methods and results for real-time (causal) decoding |
+| `figures/causal_decoding.*` | Causal-decoding figure and its plotted values |
 | `figures/deconv_r2_ladder.*` | Deconvolution figure and its plotted values |
 
 ## Credits
