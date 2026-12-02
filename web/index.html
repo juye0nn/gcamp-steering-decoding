@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What a microscope would see</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clinical lab-meeting figure, calm and exact
+   IDEA: a microscope's view of the fly's steering, set against the spikes it blurs
+   PICTURE: two large charts, R0 slope by frame rate, then the wiring ladder
+   COLOUR and TYPE: night desk, plum-black ground, white spikes, rose calcium; Inter Tight 300 + Inter
+   LAYOUT: finding and key figures on top, charts full width, methods below */
+:root{color-scheme:dark;--bg:#1a0f1f;--ink:#f4eef7;--mute:#b9a9c9;--rule:#3a2a44;--spk:#f4eef7;--ca:#ff8fa3;--dusk:#8f7aa8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1{font:300 clamp(32px,5vw,52px)/1.05 "Inter Tight",Inter,sans-serif;margin:0 0 14px;text-wrap:balance;max-width:20ch}
+h2{font:600 20px/1.3 "Inter Tight",Inter,sans-serif;margin:0 0 6px}
+p{max-width:70ch;margin:0 0 12px}.mute{color:var(--mute)}.small{font-size:13px}
+.figs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:28px 0 8px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:18px 0}
+.figs b{display:block;font:300 clamp(28px,4vw,40px)/1.1 "Inter Tight",sans-serif;white-space:nowrap}
+.figs span{font-size:13px;color:var(--mute)}
+.key{display:flex;flex-wrap:wrap;gap:18px;font-size:14px;margin:6px 0 4px}.key i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;pointer-events:none;background:#2b1d33;border:1px solid var(--rule);padding:6px 9px;border-radius:6px;font-size:13px;opacity:0;transition:opacity .12s;white-space:nowrap}
+section+section{border-top:1px solid var(--rule)}
+code{overflow-wrap:anywhere;font-size:14px;color:var(--mute)}
+@media(max-width:760px){.grid{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
+</style></head><body>
+<section class="band">
+<h1>Calcium blur, not frame rate, limits how well a microscope could read steering</h1>
+<p class="mute">Simulated jGCaMP8m imaging of a whole-brain fly model riding a bike. A ridge decoder reads the bike's roll rate from either spike counts or simulated dF/F of the same neurons.</p>
+<div class="figs">
+<div><b>0.91 → 0.55</b><span>Descending neurons, 30 Hz: spikes to dF/F</span></div>
+<div><b>0.69 → 0.22</b><span>Wing-motor neurons, 30 Hz: spikes to dF/F</span></div>
+<div><b>≤ 0.05</b><span>Change in dF/F R² between 30 and 10 Hz</span></div>
+<div><b>~300 ms</b><span>Calcium decay in the fitted 8m kernel</span></div>
+</div>
+<div class="key"><span><i style="background:var(--spk)"></i>Spike counts</span><span><i style="background:var(--ca)"></i>jGCaMP8m dF/F (band: photon budget 30 to 300)</span></div>
+</section>
+<section class="band">
+<h2>On the real wiring (R0), the indicator costs half the signal or more</h2>
+<p class="mute">Cross-validated R² for roll rate, at 10 Hz and 30 Hz frames.</p>
+<div class="grid"><div><p class="small mute">Descending neurons (1,314)</p><div class="fig" id="a1"></div></div><div><p class="small mute">Wing-motor neurons (67)</p><div class="fig" id="a2"></div></div></div>
+</section>
+<section class="band">
+<h2>Along the wiring ladder, the gap closes only on the most scrambled brains</h2>
+<p class="mute">R² at 30 Hz from real wiring (R0) to random (R5). R1 to R3 have three scrambled draws each (small dots); the large dot is their mean. R3.5 to R5 riders fall or bail sooner, so those points rest on fewer frames.</p>
+<div class="grid"><div><p class="small mute">Descending neurons (1,314)</p><div class="fig" id="b1"></div></div><div><p class="small mute">Wing-motor neurons (67)</p><div class="fig" id="b2"></div></div></div>
+</section>
+<section class="band">
+<h2>Methods</h2>
+<p>Each brain's trained 4.5 m/s decoder was replayed for 48 riders over 15 s, with off-road ending disabled, recording spike counts in 10 ms bins at two readout sites: all 1,314 descending neurons and the 67 wing-motor neurons. Spikes were placed at bin centres on a 1 ms grid and convolved with a double-exponential calcium kernel, then passed through a Hill nonlinearity, dF/F = Dmax·xⁿ/(xⁿ + Kⁿ). Kernel time constants and Dmax were fitted so that one spike reproduces the published jGCaMP8m half-rise (7.4 ms) and half-decay (134 ms), and 10 and 160 spikes at 83 Hz reproduce the published peaks (Zhang et al. 2023, Nature 615:884, Extended Data Table 3). n = 1.92 is the purified-protein Hill coefficient, and K gives the published 1-AP dF/F of 0.75.</p>
+<p>Frames were the mean dF/F over each frame period at 30 Hz (33.3 ms) or 10 Hz (100 ms), with Poisson photon noise at 100 photons per neuron per 33.3 ms frame (30 and 300 as sensitivity checks). The first 1 s of each rider and every frame after a fall were dropped. The target was the bike's mean roll rate over each frame. Ridge regression mapped the current frame of all site neurons to roll rate, with 5-fold cross-validation over riders and the penalty chosen once per site from 10⁻¹ to 10⁶. The baseline is the same decoder on spike counts summed over the same frames.</p>
+<p class="mute">Culture kinetics at room temperature stand in for fly neurons in vivo, so these numbers describe what this indicator model does to the simulator's spikes, not what a fly imaging experiment would record.</p>
+<p class="small mute">Source: <code>tools/track_c_calcium.py</code> and <code>fly_brain/results/track_c/confirmatory/*_calcium.json</code> in victory-c/fly-brain (job 38889, 16 Nov 2026).</p>
+</section>
+<div class="tip" id="tip"></div>
+<script>{
+const R0={a1:{s:[0.974,0.912],c:[0.502,0.551],lo:[0.490,0.518],hi:[0.514,0.566]},a2:{s:[0.829,0.687],c:[0.239,0.215],lo:[0.220,0.187],hi:[0.240,0.232]}};
+const L=["R0","R1","R2","R3","R3.5","R4","R5"];
+const LAD={b1:{s:[[.912],[.832,.817,.857],[.885,.831,.877],[.87,.906,.854],[.703],[.749],[.826]],c:[[.551],[.436,.347,.448],[.363,.288,.465],[.4,.502,.303],[.672],[.649],[.882]]},
+b2:{s:[[.687],[.772,.726,.728],[.73,.687,.774],[.753,.738,.648],[.263],[.341],[.319]],c:[[.215],[.308,.215,.218],[.144,.172,.281],[.216,.221,.173],[.345],[.408],[.583]]}};
+const SPK="#f4eef7",CA="#ff8fa3",RULE="#3a2a44",MUTE="#b9a9c9",tip=document.getElementById('tip');
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length,f=v=>v.toFixed(2);
+function frame(W,H,narrow){const m={l:narrow?30:40,r:14,t:12,b:34},y=v=>m.t+(1-v)*(H-m.t-m.b);let g='';
+for(const v of [0,.2,.4,.6,.8,1]){g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${y(v)}" y2="${y(v)}" stroke="${RULE}"/><text x="${m.l-6}" y="${y(v)+4}" fill="${MUTE}" font-size="12" text-anchor="end">${v.toFixed(1)}</text>`}
+return{m,y,g}}
+function dot(x,y,r,col,label,big=true){return `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}" ${big?`stroke="#1a0f1f" stroke-width="2"`:'opacity=".5"'} data-t="${label}"/><circle cx="${x}" cy="${y}" r="12" fill="transparent" data-t="${label}"/>`}
+function drawA(id){const s=document.getElementById(id),d=R0[id],W=s.clientWidth,H=s.clientHeight,{m,y,g}=frame(W,H,W<420);
+const xs=[m.l+(W-m.l-m.r)*.18,m.l+(W-m.l-m.r)*.82];let o=g;
+o+=`<path d="M${xs[0]},${y(d.hi[0])}L${xs[1]},${y(d.hi[1])}L${xs[1]},${y(d.lo[1])}L${xs[0]},${y(d.lo[0])}Z" fill="${CA}" opacity=".2"/>`;
+for(const [k,col,dy] of [["s",SPK,-12],["c",CA,22]]){o+=`<line x1="${xs[0]}" y1="${y(d[k][0])}" x2="${xs[1]}" y2="${y(d[k][1])}" stroke="${col}" stroke-width="2"/>`;
+[0,1].forEach(i=>{o+=dot(xs[i],y(d[k][i]),6,col,`${k=="s"?"Spikes":"dF/F"}, ${i?30:10} Hz: R² ${f(d[k][i])}`)+`<text x="${xs[i]}" y="${y(d[k][i])+dy}" fill="${col}" font-size="13" text-anchor="middle">${f(d[k][i])}</text>`})}
+["10 Hz","30 Hz"].forEach((t,i)=>o+=`<text x="${xs[i]}" y="${H-10}" fill="${MUTE}" font-size="13" text-anchor="middle">${t}</text>`);
+s.innerHTML=`<svg role="img" aria-label="R² by frame rate">${o}</svg>`}
+function drawB(id){const s=document.getElementById(id),d=LAD[id],W=s.clientWidth,H=s.clientHeight,{m,y,g}=frame(W,H,W<420);
+const step=(W-m.l-m.r)/L.length,X=i=>m.l+step*(i+.5);let o=g;
+for(const [k,col,dx,name] of [["s",SPK,-7,"Spikes"],["c",CA,7,"dF/F"]]){const pts=d[k].map((v,i)=>[X(i)+dx,y(mean(v))]);
+o+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="${col}" stroke-width="1.5" opacity=".7"/>`;
+d[k].forEach((v,i)=>{if(v.length>1)v.forEach((u,j)=>o+=dot(X(i)+dx,y(u),3,col,`${L[i]} draw ${j+3}, ${name}: ${f(u)}`,false));
+o+=dot(pts[i][0],pts[i][1],5.5,col,`${L[i]} ${v.length>1?"mean of 3 draws":""}, ${name}: ${f(mean(v))}`)})}
+L.forEach((t,i)=>o+=`<text x="${X(i)}" y="${H-10}" fill="${MUTE}" font-size="${W<420?11:13}" text-anchor="middle">${t}</text>`);
+s.innerHTML=`<svg role="img" aria-label="R² along the wiring ladder">${o}</svg>`}
+const all=()=>{drawA('a1');drawA('a2');drawB('b1');drawB('b2')};
+const ro=new ResizeObserver(all);document.querySelectorAll('.fig').forEach(e=>ro.observe(e));
+document.addEventListener('pointermove',e=>{const t=e.target.dataset&&e.target.dataset.t;if(t){tip.textContent=t;tip.style.opacity=1;tip.style.left=(e.pageX+12)+'px';tip.style.top=(e.pageY-30)+'px'}else tip.style.opacity=0});
+}</script>
+</body></html>
